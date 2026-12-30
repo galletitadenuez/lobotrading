@@ -1,0 +1,16 @@
+# Claves secretas: nunca se suben
+.env
+
+# Material del curso y datos descargados
+material/
+data/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Node.js
+node_modules/
+dist/
