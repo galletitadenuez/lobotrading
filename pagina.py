@@ -2,6 +2,7 @@
 
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
@@ -10,6 +11,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+import alertas
 import clasificacion
 import indicadores
 import informacion
@@ -22,7 +24,7 @@ from etfs import ETF_POR_TEMA
 from glosario import AVISOS, GLOSARIO
 from variables import PRECIOS
 
-SECCIONES = ["Inicio", "ETF", "Retiro", "Glosario"]
+SECCIONES = ["Inicio", "ETF", "Retiro", "Mis alertas", "Glosario"]
 PERIODOS = {
     "1 mes": pd.DateOffset(months=1),
     "6 meses": pd.DateOffset(months=6),
@@ -55,6 +57,15 @@ def preparar(version):
 @st.cache_data(ttl=300, show_spinner="Buscando noticias...")
 def buscar_noticias(simbolo):
     return noticias.obtener(simbolo)
+
+
+@st.cache_data(ttl=50, show_spinner=False)
+def precio_en_vivo(simbolos):
+    """Precio actual de varios ETF. Se guarda unos segundos para no repetir consultas."""
+    try:
+        return alertas.precios_actuales(simbolos), None
+    except alertas.ErrorAlerta as error:
+        return {}, str(error)
 
 
 def movimientos(precios, cuantos=10):
@@ -308,6 +319,184 @@ def ver_retiro(datos):
                "En 1 de cada 10 simulaciones se juntó menos que en el escenario pesimista.")
 
 
+def hora_local(texto):
+    return datetime.fromisoformat(texto).astimezone().strftime("%d/%m/%Y a las %H:%M:%S")
+
+
+def describir(alerta):
+    verbo = "suba a" if alerta["direccion"] == "sube" else "baje a"
+    texto = f"{alerta['simbolo']}: avisar cuando {verbo} {dinero(alerta['limite'])}"
+    if alerta["porcentaje"] is not None:
+        signo = "+" if alerta["direccion"] == "sube" else "-"
+        texto += f" ({signo}{alerta['porcentaje']:g} % desde {dinero(alerta['precio_inicial'])})"
+    return texto
+
+
+def agregar_aviso(alerta, precio, hora, simulado=False):
+    st.session_state.setdefault("avisos", []).append(
+        {"alerta": alerta, "precio": precio, "hora": hora, "simulado": simulado})
+
+
+def quitar_aviso(numero):
+    st.session_state.avisos.pop(numero)
+
+
+def mostrar_avisos():
+    """Avisos visibles en cualquier sección, hasta presionar Entendido."""
+    for n, aviso in enumerate(st.session_state.get("avisos", [])):
+        alerta = aviso["alerta"]
+        verbo = "subió" if alerta["direccion"] == "sube" else "bajó"
+        texto = (f"{alerta['simbolo']} {verbo} a {dinero(aviso['precio'])} el "
+                 f"{hora_local(aviso['hora'])}. Tu límite era {dinero(alerta['limite'])}.")
+        with st.container(border=True):
+            if aviso["simulado"]:
+                st.info(escapar(f"{texto} El precio es inventado y tu alerta no cambió."),
+                        title="SIMULACIÓN: así se vería tu alerta", icon=":material/science:")
+            else:
+                st.error(escapar(texto), title="Se cumplió tu alerta",
+                         icon=":material/notifications_active:")
+            st.button("Entendido", key=f"entendido_{n}", on_click=quitar_aviso, args=(n,))
+
+
+@st.fragment(run_every="60s")
+def vigilar_alertas():
+    """Cada minuto consulta los precios de las alertas activas."""
+    try:
+        simbolos = tuple(sorted({a["simbolo"] for a in alertas.cargar() if a["estado"] == "activa"}))
+        if not simbolos:
+            return
+        precios, error = precio_en_vivo(simbolos)
+        if error:
+            st.warning(f"{error} Tus alertas no se revisaron.")
+            return
+        nuevas = alertas.revisar(precios)
+    except alertas.ErrorAlerta as problema:
+        st.warning(str(problema))
+        return
+    if nuevas:
+        for alerta in nuevas:
+            agregar_aviso(alerta, alerta["precio_cumplida"], alerta["cumplida"])
+        st.rerun()
+
+
+def _precio_de(simbolo):
+    precios, error = precio_en_vivo((simbolo,))
+    if error or simbolo not in precios:
+        raise alertas.ErrorAlerta(error or f"Alpaca no tiene un precio reciente de {simbolo}.")
+    return precios[simbolo]["precio"]
+
+
+def hacer(accion, *datos):
+    """Ejecuta lo que pide un botón y guarda el resultado para mostrarlo."""
+    s = st.session_state
+    try:
+        if accion == "crear":
+            if not s.al_etf:
+                raise alertas.ErrorAlerta("Elige un ETF.")
+            nueva = alertas.crear(s.al_etf, s.al_direccion, s.al_tipo, s.al_valor, _precio_de(s.al_etf))
+            s.al_valor = None
+            mensaje = f"Alerta creada. {describir(nueva)}."
+        elif accion == "pausar":
+            alertas.pausar(*datos)
+            mensaje = "Alerta en pausa."
+        elif accion == "reanudar":
+            alertas.reanudar(datos[0], _precio_de(datos[1]))
+            mensaje = "Alerta activa otra vez."
+        elif accion == "borrar":
+            alertas.borrar(*datos)
+            mensaje = "Alerta borrada."
+        else:
+            mensaje = probar(s.al_probar, s.al_simulado)
+        s.resultado = ("success", mensaje) if mensaje else None
+    except alertas.ErrorAlerta as error:
+        s.resultado = ("error", str(error))
+
+
+def probar(id_alerta, precio):
+    """Usa un precio inventado. No guarda nada ni cambia la alerta."""
+    alerta = next((a for a in alertas.cargar() if a["id"] == id_alerta), None)
+    if alerta is None:
+        raise alertas.ErrorAlerta("Elige una alerta para probar.")
+    if precio is None or precio <= 0:
+        raise alertas.ErrorAlerta("El precio simulado debe ser mayor que cero.")
+    if not alertas.se_cumple(alerta, precio):
+        return f"SIMULACIÓN: con {dinero(precio)} la alerta no se activaría."
+    agregar_aviso(alerta, precio, datetime.now(timezone.utc).isoformat(), simulado=True)
+    return None
+
+
+def ver_alertas(datos):
+    nombres = datos["nombres"]
+    st.header("Mis alertas")
+    st.caption(AVISOS["alertas"])
+    resultado = st.session_state.pop("resultado", None)
+    if resultado:
+        getattr(st, resultado[0])(escapar(resultado[1]))
+
+    st.subheader("Crear una alerta")
+    simbolos = sorted(datos["precios"].columns)
+    actual = st.session_state.etf
+    simbolo = st.selectbox("ETF", simbolos, key="al_etf", placeholder="Elige un ETF",
+                           index=simbolos.index(actual) if actual else None,
+                           format_func=lambda s: f"{s} · {nombres.get(s, s)}")
+    if simbolo:
+        precios, error = precio_en_vivo((simbolo,))
+        if simbolo in precios:
+            p = precios[simbolo]
+            st.markdown(escapar(f"Precio actual de {simbolo}: {dinero(p['precio'])}, "
+                                f"del {hora_local(p['hora'])}."))
+        else:
+            st.warning(error or f"Alpaca no tiene un precio reciente de {simbolo}.")
+    a, b, c = st.columns(3)
+    a.radio("Avisar cuando", ["sube", "baja"], horizontal=True, key="al_direccion",
+            format_func={"sube": "Suba", "baja": "Baje"}.get)
+    tipo = b.radio("Límite en", ["precio", "porcentaje"], horizontal=True, key="al_tipo",
+                   format_func={"precio": "Precio", "porcentaje": "Porcentaje"}.get)
+    c.number_input("Límite en dólares" if tipo == "precio" else "Porcentaje desde el precio actual",
+                   value=None, step=1.0, format="%.2f", key="al_valor", placeholder="Ejemplo: 5")
+    st.button("Crear alerta", type="primary", key="al_crear", on_click=hacer, args=("crear",))
+
+    lista = alertas.cargar()
+    pendientes = [x for x in lista if x["estado"] != "cumplida"]
+    st.subheader("Tus alertas")
+    if not pendientes:
+        st.write("No tienes alertas activas ni en pausa.")
+    for x in pendientes:
+        activa = x["estado"] == "activa"
+        with st.container(border=True):
+            st.markdown(escapar(describir(x)))
+            st.caption(f"{'Activa' if activa else 'En pausa'} · Creada el {hora_local(x['creada'])}")
+            with st.container(horizontal=True):
+                if activa:
+                    st.button("Pausar", key=f"pausar_{x['id']}", on_click=hacer, args=("pausar", x["id"]))
+                else:
+                    st.button("Reanudar", key=f"reanudar_{x['id']}", on_click=hacer,
+                              args=("reanudar", x["id"], x["simbolo"]))
+                st.button("Borrar", key=f"borrar_{x['id']}", on_click=hacer, args=("borrar", x["id"]))
+
+    if pendientes:
+        st.subheader("Probar alerta")
+        st.write("Para la presentación: escribe un precio inventado y mira cómo sería el aviso.")
+        textos = {x["id"]: describir(x) for x in pendientes}
+        a, b = st.columns(2)
+        elegida = a.selectbox("Alerta", list(textos), key="al_probar", format_func=textos.get)
+        limite = next((x["limite"] for x in pendientes if x["id"] == elegida), None)
+        # Al cambiar de alerta, propone su límite como precio simulado
+        if st.session_state.get("al_ultima") != elegida:
+            st.session_state.al_ultima, st.session_state.al_simulado = elegida, limite
+        b.number_input("Precio simulado en dólares", step=1.0, format="%.2f", key="al_simulado")
+        st.button("Probar alerta", key="al_boton_probar", on_click=hacer, args=("probar",))
+
+    cumplidas = [x for x in lista if x["estado"] == "cumplida"]
+    if cumplidas:
+        st.subheader("Historial de alertas cumplidas")
+        for x in sorted(cumplidas, key=lambda x: x["cumplida"], reverse=True):
+            with st.container(border=True):
+                st.markdown(escapar(f"{describir(x)}. Se cumplió con {dinero(x['precio_cumplida'])} "
+                                    f"el {hora_local(x['cumplida'])}."))
+                st.button("Borrar", key=f"borrar_{x['id']}", on_click=hacer, args=("borrar", x["id"]))
+
+
 def ver_glosario():
     st.header("Glosario")
     st.write("Palabras que aparecen en la página, explicadas para principiantes.")
@@ -336,12 +525,19 @@ def main():
     seccion = st.sidebar.radio("Secciones", SECCIONES, key="seccion")
     st.sidebar.caption(AVISOS["general"])
 
+    mostrar_avisos()
+    vigilar_alertas()
     if seccion == "Inicio":
         ver_inicio(datos)
     elif seccion == "ETF":
         ver_etf(datos)
     elif seccion == "Retiro":
         ver_retiro(datos)
+    elif seccion == "Mis alertas":
+        try:
+            ver_alertas(datos)
+        except alertas.ErrorAlerta as error:
+            st.error(str(error))
     else:
         ver_glosario()
 

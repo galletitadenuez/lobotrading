@@ -12,7 +12,7 @@ Usa precios históricos de Alpaca de 219 ETF y tres modelos de inteligencia arti
 - **Clasificación:** indica si su riesgo de caída es bajo, medio o alto.
 - **Agrupamiento:** encuentra ETF que se comportan de forma parecida.
 
-La página muestra los ETF que más suben y bajan, una ficha con gráfica, indicadores y noticias de cada uno, un simulador de retiro con tres escenarios y un glosario.
+La página muestra los ETF que más suben y bajan, una ficha con gráfica, indicadores y noticias de cada uno, un simulador de retiro con tres escenarios, alertas de precio y un glosario. Las alertas solo avisan mientras la página está abierta.
 
 ## Cómo usarlo en Linux o Mac
 

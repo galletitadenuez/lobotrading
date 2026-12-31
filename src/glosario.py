@@ -54,6 +54,8 @@ GLOSARIO = {
                   "Con 3 % al año, lo que hoy cuesta $100 costaría $103 en un año."),
     "Comisión": ("Lo que cobra un fondo o una plataforma por su servicio.",
                  "Pagar 1 % cada año reduce mucho el ahorro a largo plazo."),
+    "Alerta": ("Aviso que tú configuras para cuando un precio llegue a cierto límite.",
+               "Avisarme si SPY baja 5 % desde su precio actual."),
     "Modelo de IA": ("Programa que aprende patrones de datos pasados para hacer estimaciones.",
                      "Puede equivocarse, sobre todo ante hechos nuevos."),
 }
@@ -79,6 +81,9 @@ AVISOS = {
                    "No son una recomendación de compra.",
     "retiro": "Son futuros simulados con unos 6 años de historia, no promesas. "
               "Los montos están en dólares y no descuentan inflación, comisiones ni impuestos.",
+    "alertas": "Solo avisan mientras esta página está abierta. El precio viene de una sola "
+               "bolsa (IEX) y puede diferir un poco del de otras páginas. "
+               "Una alerta no significa que debas comprar o vender.",
     "noticias": "Las noticias son de otros sitios y la mayoría está en inglés. "
                 "Un título llamativo no es un consejo de inversión.",
 }
