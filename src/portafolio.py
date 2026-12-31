@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from division import cargar_tabla
-from etfs import ETF_POR_TEMA, TEMA
+from etfs import ETF_POR_TEMA, TEMA, TIPO_BONO
 from regresion import entrenar_modelo
 from retiro import AVISO, cargar_precios, validar_etf
 from variables import ANIO, PISTAS, calcular
@@ -33,10 +33,16 @@ def sugerir(riesgos, temas):
         raise ValueError(f"Elige temas de esta lista: {', '.join(ETF_POR_TEMA)}.")
     lista = riesgos.sort_values().to_frame()
     lista["tema"] = lista.index.map(TEMA)
+    # Solo los bonos llevan tipo de bono; los demás quedan vacíos
+    lista["tipo_bono"] = [TIPO_BONO.get(s, "") for s in lista.index]
     lista["preferido"] = lista["tema"].isin(temas)
-    preferidos = lista[lista["preferido"]].head(MAX_SUGERENCIAS)
+    # Reparte los lugares: primero el más estable de cada tema, luego el segundo...
+    lista["lugar"] = lista.groupby("tema").cumcount()
+    preferidos = lista[lista["preferido"]].sort_values(["lugar", "riesgo"])
+    preferidos = preferidos.head(MAX_SUGERENCIAS).sort_values("riesgo")
     faltan = max(0, MIN_SUGERENCIAS - len(preferidos))
-    return pd.concat([preferidos, lista[~lista["preferido"]].head(faltan)])
+    otros = lista[~lista["preferido"]].head(faltan)
+    return pd.concat([preferidos, otros]).drop(columns="lugar")
 
 
 def riesgo_portafolio(precios, riesgos, elegidos):
@@ -57,11 +63,12 @@ def revisar_perfil(riesgo, perfil):
 def main():
     precios = cargar_precios()
     riesgos = estimar_riesgos(precios, cargar_tabla())
-    temas, perfil = ["electricidad", "metales", "monedas"], "moderado"
+    temas, perfil = ["electricidad", "metales", "monedas", "bonos"], "moderado"
 
     print("Temas:", ", ".join(temas))
     for simbolo, etf in sugerir(riesgos, temas).iterrows():
-        nota = "" if etf["preferido"] else "  (de otro tema)"
+        nota = f" ({etf['tipo_bono']})" if etf["tipo_bono"] else ""
+        nota += "" if etf["preferido"] else "  [de otro tema]"
         print(f"  {simbolo:<5} riesgo {etf['riesgo']:>6.1%}  {etf['tema']}{nota}")
 
     elegidos = ["XLU", "GLD", "UUP", "FXE", "BND"]
