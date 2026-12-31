@@ -11,7 +11,7 @@ META = "vol_futura"
 
 def entrenar_modelo(entrenar):
     """Entrena 300 árboles de decisión y promedia sus respuestas."""
-    modelo = RandomForestRegressor(300, min_samples_leaf=5, random_state=42)
+    modelo = RandomForestRegressor(300, min_samples_leaf=5, random_state=42, n_jobs=-1)
     return modelo.fit(entrenar[PISTAS], entrenar[META])
 
 

@@ -8,18 +8,27 @@ from variables import ANIO, TRIMESTRE
 MERCADO = "SPY"   # con quién se compara la beta
 DIAS_RSI = 14
 MEDIAS = (20, 50, 200)
-PLAZOS = {"1 día": 1, "1 semana": 5, "1 mes": 21, "3 meses": 63, "6 meses": 126, "1 año": 252}
+# Plazos de calendario, los mismos que usa la gráfica
+PLAZOS = {
+    "1 semana": pd.DateOffset(weeks=1),
+    "1 mes": pd.DateOffset(months=1),
+    "3 meses": pd.DateOffset(months=3),
+    "6 meses": pd.DateOffset(months=6),
+    "1 año": pd.DateOffset(years=1),
+}
 
 
 def rendimientos(cierre):
     """Cuánto ganó o perdió en cada plazo. None si faltan datos."""
-    resultado = {
-        nombre: float(cierre.iloc[-1] / cierre.iloc[-1 - dias] - 1) if len(cierre) > dias else None
-        for nombre, dias in PLAZOS.items()
-    }
-    anteriores = cierre[cierre.index.year < cierre.index[-1].year]
+    ultimo, hoy = cierre.iloc[-1], cierre.index[-1]
+    resultado = {"1 día": float(ultimo / cierre.iloc[-2] - 1) if len(cierre) > 1 else None}
+    for nombre, plazo in PLAZOS.items():
+        inicio = hoy - plazo
+        alcanza = cierre.index[0] <= inicio
+        resultado[nombre] = float(ultimo / cierre[inicio:].iloc[0] - 1) if alcanza else None
+    anteriores = cierre[cierre.index.year < hoy.year]
     resultado["En el año"] = (
-        float(cierre.iloc[-1] / anteriores.iloc[-1] - 1) if len(anteriores) else None
+        float(ultimo / anteriores.iloc[-1] - 1) if len(anteriores) else None
     )
     return resultado
 
