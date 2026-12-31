@@ -26,6 +26,14 @@ GLOSARIO = {
                         "Es una estimación y puede equivocarse."),
     "Caída": ("Cuánto baja el precio desde un punto anterior.",
               "De $100 a $90 es una caída de 10 %."),
+    "52 semanas": ("El precio más alto y el más bajo del último año.",
+                   "Estar cerca del máximo no significa que ya no pueda subir o bajar."),
+    "SMA": ("Media móvil: el precio promedio de los últimos días. Suaviza los altibajos.",
+            "La SMA de 50 días promedia los últimos 50 cierres."),
+    "RSI": ("Número de 0 a 100 que compara las subidas y bajadas recientes.",
+            "Más de 70 indica que subió mucho en poco tiempo; menos de 30, que bajó mucho."),
+    "Beta": ("Cuánto suele moverse un ETF cuando el mercado (SPY) se mueve 1 %.",
+             "Con beta 1.5 suele moverse 1.5 %; con beta cercana a 0, casi no lo sigue."),
     "Grupo": ("ETF que se han comportado de forma parecida, reunidos por un modelo.",
               "Los más tranquilos suelen quedar juntos."),
     "Portafolio": ("El conjunto de inversiones que eliges.",
@@ -56,6 +64,8 @@ AVISOS = {
                "Toda inversión puede perder valor.",
     "precios": "Son precios de cierre guardados, no precios en vivo. Revisa la fecha.",
     "movimientos": "Que un ETF haya subido hoy no significa que seguirá subiendo.",
+    "indicadores": "Describen lo que ya pasó. No son señales de compra ni de venta. "
+                   "Usan cierres ajustados por dividendos y pueden diferir de otras páginas.",
     "riesgo": "El riesgo mide cuánto se mueve el precio, no la probabilidad de perder. "
               "Un riesgo bajo no significa que sea seguro.",
     "nivel": "En nuestras pruebas, esta etiqueta acertó en cerca de la mitad de los casos. "

@@ -12,6 +12,10 @@ from glosario import AVISOS
 NOMBRES = RAIZ / "data" / "nombres.csv"
 URL = "https://paper-api.alpaca.markets/v2/assets"
 
+# Esta nota se quita solo cuando una persona del equipo revisa la descripción
+NOTA = "Descripción educativa, no verificada con el emisor"
+REVISADOS = set()   # símbolos ya revisados, por ejemplo {"SPY", "GLD"}
+
 # Cómo funciona cada clase de ETF
 OPERACION = {
     "acciones": {
@@ -340,6 +344,7 @@ def obtener(simbolo, nombres):
         "tipo_bono": TIPO_BONO.get(simbolo),
         "contenido": CONTENIDO[simbolo],
         **OPERACION[tipo_operacion(simbolo)],
+        "nota": None if simbolo in REVISADOS else NOTA,
         "aviso": AVISOS["bonos"] if alto_riesgo else None,
         "ficha": f"https://finance.yahoo.com/quote/{simbolo}/",
     }
