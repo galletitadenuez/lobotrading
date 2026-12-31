@@ -69,7 +69,8 @@ AVISOS = {
     "riesgo": "El riesgo mide cuánto se mueve el precio, no la probabilidad de perder. "
               "Un riesgo bajo no significa que sea seguro.",
     "nivel": "En nuestras pruebas, esta etiqueta acertó en cerca de la mitad de los casos. "
-             "No la uses como única razón para decidir.",
+             "No la uses como única razón para decidir. Viene de un modelo distinto al del "
+             "riesgo estimado, así que a veces no coinciden.",
     "bonos": "Los bonos de alto riesgo pueden moverse poco y aun así "
              "perder valor si quienes los emitieron no pagan.",
     "grupos": "Elegir ETF de grupos distintos ayuda a variar, "

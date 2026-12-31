@@ -26,7 +26,7 @@ def etiquetar(datos, limites):
 
 def entrenar_modelo(entrenar, etiquetas):
     """Entrena 300 árboles de decisión que votan por un nivel de riesgo."""
-    modelo = RandomForestClassifier(300, min_samples_leaf=5, random_state=42)
+    modelo = RandomForestClassifier(300, min_samples_leaf=5, random_state=42, n_jobs=-1)
     return modelo.fit(entrenar[PISTAS], etiquetas)
 
 

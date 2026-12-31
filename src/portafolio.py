@@ -15,11 +15,16 @@ MIN_SUGERENCIAS, MAX_SUGERENCIAS = 10, 20
 PERFILES = {"conservador": 0.10, "moderado": 0.15, "arriesgado": 0.25}
 
 
+def pistas_de_hoy(precios):
+    """Las pistas más recientes de cada ETF. Omite los que tienen poca historia."""
+    variables = calcular(precios)
+    return pd.DataFrame({pista: variables[pista].iloc[-1] for pista in PISTAS}).dropna()
+
+
 def estimar_riesgos(precios, tabla):
     """Volatilidad anual que la regresión espera para los próximos 3 meses."""
     modelo = entrenar_modelo(tabla)   # ya evaluado: ahora aprende de todos los ejemplos
-    variables = calcular(precios)
-    hoy = pd.DataFrame({pista: variables[pista].iloc[-1] for pista in PISTAS}).dropna()
+    hoy = pistas_de_hoy(precios)
     return pd.Series(modelo.predict(hoy), index=hoy.index, name="riesgo")
 
 
