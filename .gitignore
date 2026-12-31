@@ -14,3 +14,7 @@ __pycache__/
 # Node.js
 node_modules/
 dist/
+
+# Accesos directos que crea Streamlit
+.claude/
+.agents/
