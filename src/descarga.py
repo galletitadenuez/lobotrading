@@ -8,18 +8,11 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
+from etfs import SIMBOLOS
+
 RAIZ = Path(__file__).resolve().parent.parent   # carpeta principal del proyecto
 ARCHIVO = RAIZ / "data" / "precios.csv"
 
-SIMBOLOS = [
-    "SPY", "VOO", "QQQ", "IWM",   # mercado general
-    "XLK", "XLV", "XLF", "XLE",   # tecnología, salud, finanzas, energía
-    "XLU",                        # electricidad
-    "GLD", "SLV", "CPER",         # oro, plata, cobre
-    "UUP", "FXE", "FXY",          # dólar, euro, yen
-    "BND", "TLT",                 # bonos
-    "VEA", "VWO", "EWW", "VNQ",   # otros países y bienes raíces
-]
 URL = "https://data.alpaca.markets/v2/stocks/bars"
 OPCIONES = {
     "timeframe": "1Day",     # un precio por día

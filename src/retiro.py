@@ -15,7 +15,7 @@ def cargar_precios():
     return datos.pivot(index="fecha", columns="simbolo", values="cierre")
 
 
-def validar(precios, elegidos, inicial, mensual, edad, retiro):
+def validar_etf(precios, elegidos):
     if not 1 <= len(elegidos) <= MAX_ETF:
         raise ValueError(f"Elige de 1 a {MAX_ETF} ETF.")
     if len(set(elegidos)) != len(elegidos):
@@ -23,6 +23,10 @@ def validar(precios, elegidos, inicial, mensual, edad, retiro):
     desconocidos = [s for s in elegidos if s not in precios.columns]
     if desconocidos:
         raise ValueError(f"No hay datos de: {', '.join(desconocidos)}.")
+
+
+def validar(precios, elegidos, inicial, mensual, edad, retiro):
+    validar_etf(precios, elegidos)
     if inicial < 0 or mensual < 0 or inicial + mensual == 0:
         raise ValueError("Escribe una inversión inicial o una aportación mayor que cero.")
     if not 18 <= edad < retiro <= 100:
