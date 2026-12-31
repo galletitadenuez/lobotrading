@@ -1,6 +1,6 @@
 # LoboTrading: entender el riesgo de los ETF antes de ahorrar para el retiro
 
-**Equipo:** PENDIENTE: nombres de los tres integrantes
+**Equipo 10:** Sonia Celeste Loyo Uchino, Aline Hortensia Fernández Bravo y Gustavo De Leon Cruz
 
 **Código:** [github.com/galletitadenuez/lobotrading](https://github.com/galletitadenuez/lobotrading)
 
@@ -189,9 +189,9 @@ La página, hecha con Streamlit, muestra los ETF que más suben y bajan, una fic
 
 | Integrante | Qué hizo |
 |---|---|
-| PENDIENTE | PENDIENTE |
-| PENDIENTE | PENDIENTE |
-| PENDIENTE | PENDIENTE |
+| Sonia Celeste Loyo Uchino | PENDIENTE |
+| Aline Hortensia Fernández Bravo | PENDIENTE |
+| Gustavo De Leon Cruz | PENDIENTE |
 
 ## 6. Referencias
 
