@@ -14,6 +14,7 @@ RAIZ = Path(__file__).resolve().parent.parent   # carpeta principal del proyecto
 ARCHIVO = RAIZ / "data" / "precios.csv"
 
 URL = "https://data.alpaca.markets/v2/stocks/bars"
+LOTE = 50   # cuántos ETF se piden juntos
 OPCIONES = {
     "timeframe": "1Day",     # un precio por día
     "start": "2021-01-01",
@@ -39,33 +40,40 @@ def leer_claves():
     return {"APCA-API-KEY-ID": clave, "APCA-API-SECRET-KEY": secreta}
 
 
-def descargar(simbolo, claves):
-    """Devuelve una tabla con los precios diarios de un ETF."""
-    respuesta = requests.get(
-        URL, headers=claves, params={**OPCIONES, "symbols": simbolo}, timeout=30
-    )
-    print(f"{simbolo}: respuesta de Alpaca {respuesta.status_code}")   # 200 = bien
-    if respuesta.status_code != 200:
-        sys.exit(AYUDA.get(respuesta.status_code, "Alpaca no aceptó la petición."))
-
-    datos = respuesta.json()
-    barras = (datos.get("bars") or {}).get(simbolo)
-    if not barras:
-        sys.exit(f"Alpaca no tiene datos de {simbolo} en esas fechas.")
-    if datos.get("next_page_token"):
-        sys.exit(f"Los datos de {simbolo} llegaron incompletos: hay más páginas.")
-    return pd.DataFrame(barras).assign(simbolo=simbolo)
+def descargar(simbolos, claves):
+    """Devuelve una tabla con los precios diarios de varios ETF."""
+    barras, pagina = [], None
+    while True:
+        respuesta = requests.get(
+            URL, headers=claves, timeout=60,
+            params={**OPCIONES, "symbols": ",".join(simbolos), "page_token": pagina},
+        )
+        if respuesta.status_code != 200:   # 200 = bien
+            print("Respuesta de Alpaca:", respuesta.status_code)
+            sys.exit(AYUDA.get(respuesta.status_code, "Alpaca no aceptó la petición."))
+        datos = respuesta.json()
+        for simbolo, filas in (datos.get("bars") or {}).items():
+            barras += [(f["t"][:10], simbolo, f["c"]) for f in filas]   # solo año-mes-día
+        pagina = datos.get("next_page_token")   # Alpaca reparte los datos en páginas
+        if not pagina:
+            return pd.DataFrame(barras, columns=["fecha", "simbolo", "cierre"])
 
 
 def main():
     claves = leer_claves()
-    precios = pd.concat([descargar(s, claves) for s in SIMBOLOS])
-    precios = precios.rename(columns={"t": "fecha", "c": "cierre"})
-    precios["fecha"] = precios["fecha"].str[:10]   # solo año-mes-día
+    lotes = [SIMBOLOS[i:i + LOTE] for i in range(0, len(SIMBOLOS), LOTE)]
+    tablas = []
+    for numero, lote in enumerate(lotes, 1):
+        tablas.append(descargar(lote, claves))
+        print(f"Lote {numero} de {len(lotes)} descargado")
+    precios = pd.concat(tablas)
 
+    sin_datos = sorted(set(SIMBOLOS) - set(precios["simbolo"]))
+    if sin_datos:
+        sys.exit(f"Alpaca no tiene datos de: {', '.join(sin_datos)}")
     ARCHIVO.parent.mkdir(exist_ok=True)
-    precios[["fecha", "simbolo", "cierre"]].to_csv(ARCHIVO, index=False)
-    print("Filas guardadas:", len(precios))
+    precios.to_csv(ARCHIVO, index=False)
+    print(f"ETF: {precios['simbolo'].nunique()} | filas guardadas: {len(precios)}")
 
 
 if __name__ == "__main__":
