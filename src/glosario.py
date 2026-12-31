@@ -60,8 +60,8 @@ AVISOS = {
               "Un riesgo bajo no significa que sea seguro.",
     "nivel": "En nuestras pruebas, esta etiqueta acertó en cerca de la mitad de los casos. "
              "No la uses como única razón para decidir.",
-    "bonos": "Los bonos corporativos de alto riesgo pueden moverse poco y aun así "
-             "perder valor si las empresas no pagan.",
+    "bonos": "Los bonos de alto riesgo pueden moverse poco y aun así "
+             "perder valor si quienes los emitieron no pagan.",
     "grupos": "Elegir ETF de grupos distintos ayuda a variar, "
               "pero no garantiza que estés diversificado.",
     "sugerencias": "Son los ETF de menor riesgo estimado de tus temas. "
