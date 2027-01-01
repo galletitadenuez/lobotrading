@@ -162,7 +162,21 @@ Con una inflación de 3 % anual, el escenario medio equivale a cerca de 1.25 mil
 
 La página, hecha con Streamlit, muestra los ETF que más suben y bajan, una ficha de cada uno con gráfica, riesgo, indicadores, información y noticias, el simulador de retiro, alertas de precio y un glosario.
 
-**PENDIENTE (equipo):** capturas de la página.
+**Sugerencias para el retiro.** La persona elige temas y la página ordena los ETF del menor al mayor riesgo estimado. También explica qué significa ese riesgo.
+
+![Tabla de ETF sugeridos con su riesgo estimado, nivel y tema](imagenes/pagina_sugerencias.png)
+
+**Portafolio y tres escenarios.** Ejemplo con UUP, FXE, XLU y GLD: $1,000 iniciales y $100 al mes, de los 22 a los 60 años. Cada escenario se muestra también en dólares de hoy, suponiendo una inflación de 3 % anual.
+
+![Riesgo del portafolio de 10.6 % y escenarios pesimista, medio y optimista](imagenes/pagina_retiro.png)
+
+**Alertas de precio.** La página avisa cuando un ETF llega a un límite. Esta captura es una simulación con precios inventados.
+
+![Aviso de simulación de una alerta y lista de alertas creadas](imagenes/pagina_alertas.png)
+
+**Glosario.** Explica con ejemplos las palabras que aparecen en la página.
+
+![Glosario con definiciones y ejemplos para principiantes](imagenes/pagina_glosario.png)
 
 ## 4. Discusión y conclusiones
 
