@@ -1,6 +1,6 @@
 # LoboTrading: entender el riesgo de los ETF antes de ahorrar para el retiro
 
-**Equipo:** PENDIENTE: nombres de los tres integrantes
+**Equipo 10:** Sonia Celeste Loyo Uchino, Aline Hortensia Fernández Bravo y Gustavo De Leon Cruz
 
 **Código:** [github.com/galletitadenuez/lobotrading](https://github.com/galletitadenuez/lobotrading)
 
@@ -83,6 +83,10 @@ El simulador crea 5,000 futuros eligiendo al azar rendimientos mensuales del pas
 
 El modelo empata con la referencia en error medio y la supera por poco en RMSE y R². Su error es menor en 87 de los 219 ETF. La pista más importante es la volatilidad de 3 meses, con 82 % del peso.
 
+![Gráfica de puntos: volatilidad estimada contra volatilidad real, con la línea de estimación perfecta](imagenes/regresion.png)
+
+Cada punto es un ETF en una fecha de prueba. Los puntos sobre la línea se movieron más de lo que estimó el modelo. Los casos con más movimiento son los que más se alejan: en los de volatilidad real mayor a 80 %, el modelo se quedó corto.
+
 ### Clasificación
 
 | | F1 macro | Aciertos |
@@ -98,6 +102,8 @@ El modelo empata con la referencia en error medio y la supera por poco en RMSE y
 | **Alto** | 73 | 147 | 467 |
 
 El modelo detecta 467 de los 687 casos de riesgo alto (68 %). En 73 casos de riesgo alto respondió "bajo", su error más delicado. La regla simple obtuvo mejores resultados que el modelo.
+
+![Gráfica de barras del F1: regla simple 0.528, Random Forest 0.469 y responder siempre lo mismo 0.115](imagenes/clasificacion.png)
 
 ### Agrupamiento
 
@@ -116,6 +122,10 @@ Elegimos 7 grupos. Los nombres son una interpretación del equipo:
 | Movidos con ganancia baja | 23 | 28.0 % | 6.8 % | CPER, KRE, XBI |
 | Muy movidos con ganancia alta | 16 | 33.7 % | 27.2 % | SLV, SMH, GDX |
 | Muy movidos con pérdida | 8 | 42.6 % | -3.4 % | TAN, UNG, KWEB |
+
+![Gráfica de puntos: volatilidad y rendimiento de cada ETF y promedio de los 7 grupos](imagenes/agrupamiento.png)
+
+La gráfica muestra dos de las cinco variables que usa el modelo, por eso algunos grupos parecen mezclarse.
 
 ### Riesgo del portafolio
 
@@ -146,7 +156,7 @@ Con una inflación de 3 % anual, el escenario medio equivale a cerca de 1.25 mil
 
 La página, hecha con Streamlit, muestra los ETF que más suben y bajan, una ficha de cada uno con gráfica, riesgo, indicadores, información y noticias, el simulador de retiro, alertas de precio y un glosario.
 
-**PENDIENTE (equipo):** gráficas de resultados y capturas de la página.
+**PENDIENTE (equipo):** capturas de la página.
 
 ## 4. Discusión y conclusiones
 
@@ -179,9 +189,9 @@ La página, hecha con Streamlit, muestra los ETF que más suben y bajan, una fic
 
 | Integrante | Qué hizo |
 |---|---|
-| PENDIENTE | PENDIENTE |
-| PENDIENTE | PENDIENTE |
-| PENDIENTE | PENDIENTE |
+| Sonia Celeste Loyo Uchino | PENDIENTE |
+| Aline Hortensia Fernández Bravo | PENDIENTE |
+| Gustavo De Leon Cruz | PENDIENTE |
 
 ## 6. Referencias
 
