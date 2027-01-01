@@ -18,7 +18,13 @@ LoboTrading es una página educativa para jóvenes que quieren entender ese ries
 | Clasificación | ¿Su riesgo de caída es bajo, medio o alto? |
 | Agrupamiento | ¿Qué ETF se comportan de forma parecida? |
 
-**PENDIENTE (equipo):** por qué este problema importa a los jóvenes, con al menos un dato y su fuente.
+### Por qué importa a los jóvenes
+
+En México, 42.2 % de las personas de 18 a 70 años tenía en 2024 una cuenta de ahorro para el retiro o afore. Entre los jóvenes de 18 a 29 años, la proporción baja a **30.0 %**. De esos jóvenes con cuenta, solo 7.5 % hacía aportaciones voluntarias (INEGI, 2025).
+
+Parte de la diferencia puede deberse a que muchos jóvenes aún estudian o no tienen un empleo formal, que es como suele abrirse una afore. Aun así, empezar pronto da más años para ahorrar, y quien decide invertir por su cuenta necesita entender el riesgo que toma.
+
+*Las cifras de jóvenes son un cálculo propio con los datos abiertos de la ENIF 2024 (preguntas 9.1 y 9.3, con el factor de expansión por persona). El mismo cálculo reproduce las cifras que publica el INEGI para toda la población: 42.2 % con cuenta y 7.9 % con aportaciones voluntarias.*
 
 ### Revisión de literatura
 
@@ -196,6 +202,7 @@ La página, hecha con Streamlit, muestra los ETF que más suben y bajan, una fic
 ## 6. Referencias
 
 - Breiman, L. (2001). Random forests. *Machine Learning, 45*(1), 5-32. <https://doi.org/10.1023/A:1010933404324>
+- Instituto Nacional de Estadística y Geografía [INEGI]. (2025). *Encuesta Nacional de Inclusión Financiera (ENIF) 2024. Reporte de resultados 7/25*. <https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/enif/ENIF2024_RR.pdf>. Datos abiertos: <https://www.inegi.org.mx/programas/enif/2024/>
 - Markowitz, H. (1952). Portfolio selection. *The Journal of Finance, 7*(1), 77-91. <https://doi.org/10.1111/j.1540-6261.1952.tb01525.x>
 - Poon, S.-H., y Granger, C. W. J. (2003). Forecasting volatility in financial markets: A review. *Journal of Economic Literature, 41*(2), 478-539. <https://doi.org/10.1257/jel.41.2.478>
 - Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. *Journal of Computational and Applied Mathematics, 20*, 53-65. <https://doi.org/10.1016/0377-0427(87)90125-7>
